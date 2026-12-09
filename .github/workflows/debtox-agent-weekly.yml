@@ -1,0 +1,49 @@
+name: DEBTOX Weekly Growth Agent
+
+on:
+  workflow_dispatch:
+  schedule:
+    # GitHub Actions uses UTC: 04:00 UTC = 06:00 Central Africa Time (Zambia).
+    - cron: "0 4 * * 1"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: debtox-weekly-growth-agent
+  cancel-in-progress: false
+
+jobs:
+  generate-weekly-marketing-pack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+          cache-dependency-path: python-agent/requirements.txt
+
+      - name: Install agent dependencies
+        working-directory: python-agent
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Generate and save DEBTOX draft content
+        working-directory: python-agent
+        env:
+          AI_PROVIDER: ${{ vars.AI_PROVIDER || 'openai' }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_MODEL: ${{ vars.OPENAI_MODEL || 'gpt-4o-mini' }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          ANTHROPIC_MODEL: ${{ vars.ANTHROPIC_MODEL || 'claude-sonnet-5' }}
+          BASE44_APP_URL: ${{ vars.BASE44_APP_URL }}
+          BASE44_APP_ID: ${{ vars.BASE44_APP_ID }}
+          BASE44_API_TOKEN: ${{ secrets.BASE44_API_TOKEN }}
+          TAVILY_API_KEY: ${{ secrets.TAVILY_API_KEY }}
+        run: python -m debtox_agent.weekly
