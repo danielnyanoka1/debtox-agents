@@ -124,8 +124,23 @@ def main():
     articles = pack.get("articles") or []
     if len(articles) != 2:
         raise ValueError(f"Expected exactly two article drafts; received {len(articles)}. Nothing was saved.")
-    if any(not article.get("title") or len(article.get("markdown", "")) < 1200 for article in articles):
-        raise ValueError("An article is missing a title or sufficient body text. Nothing was saved.")
+    regions = [str(article.get("region", "")).lower() for article in articles]
+    if not any("zambia" in region for region in regions) or not any("global" in region or "africa" in region for region in regions):
+        raise ValueError("The article pair must include one Zambia article and one Africa/global article. Nothing was saved.")
+    for article in articles:
+        words = len(str(article.get("markdown", "")).split())
+        if not article.get("title") or words < 700 or words > 1800:
+            raise ValueError(f"Article '{article.get('title', 'untitled')}' contains {words} words; expected 700-1,800. Nothing was saved.")
+
+    magnet = pack.get("lead_magnet") or {}
+    if not magnet.get("title") or not magnet.get("markdown"):
+        raise ValueError("The weekly lead magnet is missing. Nothing was saved.")
+    posts = pack.get("social_posts") or []
+    if len(posts) != 7:
+        raise ValueError(f"Expected seven social drafts; received {len(posts)}. Nothing was saved.")
+    emails = pack.get("email_sequence") or []
+    if len(emails) != 3:
+        raise ValueError(f"Expected three nurture emails; received {len(emails)}. Nothing was saved.")
 
     campaign = f"Weekly financial editorial desk {stamp}"
     records = []
@@ -153,7 +168,6 @@ def main():
             "campaign": campaign,
         })
 
-    magnet = pack.get("lead_magnet") or {}
     if magnet.get("title") and magnet.get("markdown"):
         records.append({
             "title": magnet["title"][:180],
@@ -164,9 +178,6 @@ def main():
             "campaign": campaign,
         })
 
-    posts = pack.get("social_posts") or []
-    if len(posts) != 7:
-        raise ValueError(f"Expected seven social drafts; received {len(posts)}. Nothing was saved.")
     for post in posts:
         records.append({
             "title": (post.get("title") or post.get("platform") or "Social post")[:180],
@@ -177,7 +188,7 @@ def main():
             "campaign": campaign,
         })
 
-    for email in (pack.get("email_sequence") or [])[:3]:
+    for email in emails:
         records.append({
             "title": (email.get("title") or email.get("subject") or "Email draft")[:180],
             "content_type": "email",
