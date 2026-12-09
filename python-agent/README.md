@@ -73,18 +73,18 @@ The workflow file is `.github/workflows/debtox-agent-weekly.yml`. It supports ma
 In GitHub open **Settings → Secrets and variables → Actions**.
 
 Repository secrets:
-- `OPENAI_API_KEY` or `ANTHROPIC_API_KEY`
-- `BASE44_API_TOKEN`
-- `TAVILY_API_KEY`
+- `CLAUDEAPIKEY` (already present in this GitHub repository; the workflow maps it to `ANTHROPIC_API_KEY`) or `ANTHROPIC_API_KEY`
+- `BASE44_API_TOKEN` (still needs to be added)
+- `TAVILY_API_KEY` (still needs to be added for current-topic research)
 
 Repository variables:
-- `AI_PROVIDER` = `openai` or `anthropic`
+- `AI_PROVIDER` = `anthropic` (already configured for the existing Claude secret)
 - `BASE44_APP_URL` = `https://debtox-author-website-cb70c933.base44.app`
 - `BASE44_APP_ID` = `6b16b2a7e4e03dd7cb70c933`
 - `OPENAI_MODEL` = `gpt-4o-mini` (if OpenAI)
 - `ANTHROPIC_MODEL` = `claude-sonnet-5` (if Claude)
 
-Then choose **Actions → DEBTOX Weekly Growth Agent → Run workflow**. Check that the run succeeds and draft records appear in Base44.
+After adding the two missing secrets, choose **Actions → DEBTOX Weekly Growth Agent → Run workflow**. Check that the run succeeds and draft records appear in Base44.
 
 ## 6. Weekly editorial workflow
 
