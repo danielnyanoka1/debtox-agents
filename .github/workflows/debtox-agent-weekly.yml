@@ -37,11 +37,11 @@ jobs:
       - name: Generate and save DEBTOX draft content
         working-directory: python-agent
         env:
-          AI_PROVIDER: ${{ vars.AI_PROVIDER || 'openai' }}
+          AI_PROVIDER: ${{ vars.AI_PROVIDER || 'anthropic' }}
+          ANTHROPIC_API_KEY: ${{ secrets.CLAUDEAPIKEY || secrets.ANTHROPIC_API_KEY }}
+          ANTHROPIC_MODEL: ${{ vars.ANTHROPIC_MODEL || 'claude-sonnet-5' }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           OPENAI_MODEL: ${{ vars.OPENAI_MODEL || 'gpt-4o-mini' }}
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-          ANTHROPIC_MODEL: ${{ vars.ANTHROPIC_MODEL || 'claude-sonnet-5' }}
           BASE44_APP_URL: ${{ vars.BASE44_APP_URL }}
           BASE44_APP_ID: ${{ vars.BASE44_APP_ID }}
           BASE44_API_TOKEN: ${{ secrets.BASE44_API_TOKEN }}
