@@ -1,20 +1,26 @@
-# DEBTOX Python Growth Agent
+# DEBTOX Weekly Financial Editorial & Growth Agent
 
-This is a weekly AI-assisted content and research agent for DEBTOX. It creates draft assets in the Base44 Growth Intelligence dashboard; it does **not** publish blog posts, send emails, buy advertising, scrape personal data or contact people automatically.
+This Python agent runs from GitHub Actions and saves editorial drafts into the separate Base44 Marketing Operations Centre. The public author website remains the existing GitHub Pages website:
 
-## What it does
+https://danielnyanoka1.github.io/debtox-agents/
 
-1. Optionally gathers public search snippets through Tavily.
-2. Uses either OpenAI (ChatGPT models) or Anthropic (Claude models) to prepare:
-   - one SEO-focused author-blog draft;
-   - one weekly lead magnet;
-   - five platform-specific social posts;
-   - three opt-in email nurture drafts;
-   - competitor observations with source links where available.
-3. Saves drafts to Base44 `ContentAsset` and public competitor observations to `CompetitorInsight`.
-4. Leaves content in `draft` status for Daniel to review and approve.
+Base44 dashboard:
+https://debtox-author-website-cb70c933.base44.app/growth
 
-## 1. Install locally (Windows)
+## Weekly output
+
+The agent researches public financial news and official publications, prioritising Zambia, then Africa and international markets. It creates:
+
+- **Two original financial education blog drafts:** one Zambia-focused and one Africa/global.
+- **Feynman teaching structure** in each article: plain-language explanation, analogy, worked example, common misconception, why it matters, action steps and teach-back summary.
+- **One lead magnet** such as a checklist, planner or worksheet.
+- **Seven social drafts:** 3 Facebook, 2 LinkedIn and 2 WhatsApp.
+- **Three opt-in email nurture drafts.**
+- **Public competitor-marketing observations** where a real source is identified.
+
+The agent does not publish blog posts, send emails, buy ads, harvest email addresses or contact people automatically. Every article remains a Base44 draft until Daniel reviews the evidence, checks financial claims and approves publication.
+
+## 1. Install locally on Windows
 
 Open PowerShell in the `python-agent` folder:
 
@@ -26,55 +32,85 @@ pip install -r requirements.txt
 Copy-Item .env.example .env
 ```
 
-Open `.env` in VS Code. Enter your AI provider key, Base44 app URL, app ID and Base44 API token. Never commit `.env` to GitHub. Keep `.env.example` blank for credentials.
+Open `.env` in VS Code and add your provider key, Base44 API token and optional Tavily key. Never commit `.env`.
 
-## 2. Choose ChatGPT or Claude
+## 2. Choose the AI provider
 
-For OpenAI set `AI_PROVIDER=openai` and `OPENAI_API_KEY`. For Claude set `AI_PROVIDER=anthropic` and `ANTHROPIC_API_KEY`. ChatGPT Plus and Claude subscriptions are separate from API usage; API keys and billing are managed by the respective providers. Current model IDs can be changed using `OPENAI_MODEL` or `ANTHROPIC_MODEL`.
+OpenAI:
+- `AI_PROVIDER=openai`
+- Add `OPENAI_API_KEY`
+- Set `OPENAI_MODEL=gpt-4o-mini`
 
-Tavily is optional. Without it the agent creates topic ideas but does not claim live competitor research.
+Claude:
+- `AI_PROVIDER=anthropic`
+- Add `ANTHROPIC_API_KEY`
+- Set `ANTHROPIC_MODEL=claude-sonnet-5`
 
-## 3. Run a test on your computer
+ChatGPT Plus and Claude subscriptions are separate from API usage and billing.
+
+## 3. Enable current-topic research
+
+Create a Tavily API key and set `TAVILY_API_KEY`. The research script runs weekly news searches covering:
+
+- Zambia: inflation, monetary policy, lending, exchange rates, household credit, mobile money, fraud, tax and public finance.
+- Africa: digital credit, mobile money, inclusion, savings and consumer protection.
+- Global: debt, interest rates, inflation, buy-now-pay-later, scams, financial literacy, saving and investing.
+
+It stores article titles, publication dates where available, source domains, URLs and snippets. The AI is instructed to prioritise official primary sources and distinguish facts from commentary. Without Tavily, the agent generates evergreen ideas and does not label them as trending.
+
+## 4. Test on your computer
 
 ```powershell
 python -m debtox_agent.weekly
 ```
 
-Expected result: draft content records appear under **Growth → Blog & content** and competitor findings under **Growth → Competitor research** in Base44. If Base44 returns an authentication or permission error, check the published app URL, app ID, API token and administrator permissions.
+The agent should save two blog drafts, one lead magnet, seven social posts and up to three email drafts in Base44. It will stop instead of saving if it receives fewer than two substantive articles or seven social drafts.
 
-## 4. Deploy with GitHub Actions (recommended)
+## 5. Deploy with GitHub Actions
 
-The repository includes `.github/workflows/debtox-agent-weekly.yml`. After merging this branch into `main`:
+The workflow file is `.github/workflows/debtox-agent-weekly.yml`. It supports manual execution and a weekly schedule of Monday at 04:00 UTC (06:00 Zambia time).
 
-1. Open the GitHub repository **Settings → Secrets and variables → Actions**.
-2. Create repository secrets:
-   - `OPENAI_API_KEY` (or `ANTHROPIC_API_KEY` if you select Claude);
-   - `BASE44_API_TOKEN`;
-   - optionally `TAVILY_API_KEY`.
-3. Add repository variables:
-   - `AI_PROVIDER` = `openai` or `anthropic`;
-   - `BASE44_APP_URL` = `https://debtox-author-website-cb70c933.base44.app`;
-   - `BASE44_APP_ID` = `6b16b2a7e4e03dd7cb70c933`;
-   - `OPENAI_MODEL` = `gpt-4o-mini` (if using OpenAI);
-   - `ANTHROPIC_MODEL` = `claude-sonnet-5` (if using Claude).
-4. Go to **Actions → DEBTOX Weekly Growth Agent → Run workflow** for the first manual test.
-5. Confirm the run completes and draft assets appear in Base44.
-6. The scheduled job runs every Monday at 04:00 UTC (06:00 Zambia time).
+In GitHub open **Settings → Secrets and variables → Actions**.
 
-Only configure the API key for the provider selected in `AI_PROVIDER`. Do not put secrets in repository files, screenshots, chat messages or commits.
+Repository secrets:
+- `OPENAI_API_KEY` or `ANTHROPIC_API_KEY`
+- `BASE44_API_TOKEN`
+- `TAVILY_API_KEY`
 
-## 5. Weekly human approval
+Repository variables:
+- `AI_PROVIDER` = `openai` or `anthropic`
+- `BASE44_APP_URL` = `https://debtox-author-website-cb70c933.base44.app`
+- `BASE44_APP_ID` = `6b16b2a7e4e03dd7cb70c933`
+- `OPENAI_MODEL` = `gpt-4o-mini` (if OpenAI)
+- `ANTHROPIC_MODEL` = `claude-sonnet-5` (if Claude)
 
-Review every article for accuracy, citations, local relevance, originality and consistency with the actual DEBTOX book. Publish approved articles on the author website; schedule approved social posts; send emails only to readers who opted in. Do not auto-publish unverified financial claims.
+Then choose **Actions → DEBTOX Weekly Growth Agent → Run workflow**. Check that the run succeeds and draft records appear in Base44.
 
-## 6. Measurement
+## 6. Weekly editorial workflow
 
-Download dated Orders, Royalties and KENP Read reports from KDP Reports. Create separate Amazon Attribution tags for website, Facebook, LinkedIn, newsletter and partner campaigns where eligible. Enter dated results into the dashboard. The dashboard counts KDP-reported e-book orders as the official sales total and keeps Amazon Attribution purchases separate to prevent double-counting. KENP pages read are a separate readership measure.
+1. The Python research module collects public news and official-source leads.
+2. The AI ranks topics for relevance, recency and reader usefulness.
+3. It writes two Feynman-structured articles and supporting marketing assets.
+4. Base44 stores the content as drafts in the Editorial Pipeline.
+5. Daniel checks dates, citations, rates, calculations, tax/legal claims and originality.
+6. Daniel approves the article and publishes it to the public GitHub Pages Articles section.
+7. The published URL and performance data are entered into Base44.
+8. KDP Orders, Royalties and KENP reports are imported separately from Amazon Attribution results.
+
+## 7. Important editorial safeguards
+
+- Do not invent statistics, lending rates, policy changes, tax thresholds or legal rules.
+- Show the as-at date for all financial rates and figures.
+- Distinguish the central bank policy rate from the rates a commercial bank actually charges customers.
+- Label hypothetical examples as illustrative.
+- Do not present general education as personal financial, legal, tax or investment advice.
+- Never fabricate testimonials, reviews, author experiences, sales figures or competitor results.
+- Do not copy competitors' text, book titles, distinctive frameworks or paid materials.
 
 ## Troubleshooting
 
-- `401/403`: regenerate/check the Base44 API token and confirm it can write to this app.
-- `404`: verify the Base44 published app URL and the entity API path.
-- `429`: reduce generation frequency or check model-provider quotas.
-- JSON parse error: rerun once; the agent stops instead of saving malformed content.
-- No live research: configure `TAVILY_API_KEY`; without it, the agent will not report current competitor findings.
+- 401/403: check the Base44 token and its app permissions.
+- 404: verify the Base44 URL and app ID.
+- 429: check provider limits and reduce generation frequency.
+- No trend research: check `TAVILY_API_KEY`; without it, articles are evergreen.
+- Agent rejects output: inspect the JSON response and rerun; it does not publish incomplete output.
